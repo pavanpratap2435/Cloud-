@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Create Account — TravelGo{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 36px auto;">
+  <div class="card">
+    <h1 style="font-size: 24px; margin-bottom: 6px;">Create your TravelGo account</h1>
+    <p style="color: var(--text-secondary); margin: 0 0 20px; font-size: 14px;">Manage bus, train, flight, and hotel reservations in one place.</p>
+
+    <form method="POST" action="{{ url_for('register') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input id="name" name="name" type="text" class="form-control" required minlength="2" placeholder="Aarav Sharma" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" name="email" type="email" class="form-control" required placeholder="aarav@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input id="phone" name="phone" type="tel" class="form-control" required placeholder="+91 9876543210" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" name="password" type="password" class="form-control" required minlength="6" placeholder="Minimum 6 characters" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" class="form-control" required minlength="6" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Create Account</button>
+    </form>
+
+    <p style="margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--text-secondary);">
+      Already registered? <a href="{{ url_for('login') }}" style="color: var(--accent-blue); font-weight: 600;">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

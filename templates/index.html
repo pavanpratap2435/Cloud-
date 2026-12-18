@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Book Buses, Trains, Flights & Hotels{% endblock %}
+
+{% block head_extra %}
+<style>
+  .hero-section {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 58%, #1D4ED8 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 48px 40px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.12;
+    max-width: 680px;
+    margin-bottom: 14px;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    color: #DBEAFE;
+    max-width: 580px;
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+  .search-shell {
+    background: #FFFFFF;
+    color: var(--text-primary);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  }
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent-blue);
+    color: #FFFFFF;
+  }
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .section-block { margin-bottom: 52px; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+  .visual-thumb {
+    height: 168px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .hero-section { padding: 28px 20px; }
+    .search-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <h1 class="hero-title">One unified cloud platform for every journey across India</h1>
+  <p class="hero-sub">Compare bus routes, demo railway and airline schedules, and curated hotels with instant booking confirmation and email alerts.</p>
+
+  <div class="search-shell">
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" onclick="switchSearchTab('bus', this)">Buses</button>
+      <button type="button" class="tab-btn" onclick="switchSearchTab('train', this)">Trains</button>
+      <button type="button" class="tab-btn" onclick="switchSearchTab('flight', this)">Flights</button>
+      <button type="button" class="tab-btn" onclick="switchSearchTab('hotel', this)">Hotels</button>
+    </div>
+
+    <form id="homeSearchForm" action="{{ url_for('buses') }}" method="GET" class="search-grid">
+      <div class="form-group" style="margin-bottom: 0;" id="sourceFieldWrap">
+        <label class="form-label" for="searchSource" id="sourceLabel">From City</label>
+        <input id="searchSource" name="source" type="text" class="form-control" placeholder="e.g. Bengaluru" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="searchDest" id="destLabel">To City</label>
+        <input id="searchDest" name="destination" type="text" class="form-control" placeholder="e.g. Hyderabad" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="searchDate" id="dateLabel">Journey Date</label>
+        <input id="searchDate" name="date" type="date" class="form-control" value="2026-12-22" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="searchCount" id="countLabel">Passengers</label>
+        <select id="searchCount" name="passengers" class="form-control">
+          <option value="1">1 Traveller</option>
+          <option value="2">2 Travellers</option>
+          <option value="3">3 Travellers</option>
+          <option value="4">4 Travellers</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height: 42px;">Search Options</button>
+    </form>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Popular Destinations</h2>
+    <a href="{{ url_for('buses') }}" style="color: var(--accent-blue); font-weight: 600; font-size: 14px;">Explore all routes</a>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="visual-thumb" style="background: linear-gradient(145deg, #1E3A8A, #3B82F6);">Jaipur · Heritage Circuit</div>
+      <h3 style="font-size: 17px; margin-bottom: 6px;">Delhi to Jaipur</h3>
+      <div class="meta-line"><span>Bus & Shatabdi Demo</span><span>·</span><span class="tabular">From INR 790</span></div>
+    </div>
+    <div class="card">
+      <div class="visual-thumb" style="background: linear-gradient(145deg, #0F766E, #0284C7);">Goa · Coastal Escapes</div>
+      <h3 style="font-size: 17px; margin-bottom: 6px;">Bengaluru & Mumbai to Goa</h3>
+      <div class="meta-line"><span>Sleeper Coach & Flights</span><span>·</span><span class="tabular">From INR 1,490</span></div>
+    </div>
+    <div class="card">
+      <div class="visual-thumb" style="background: linear-gradient(145deg, #1E293B, #2563EB);">Hyderabad · Tech Corridor</div>
+      <h3 style="font-size: 17px; margin-bottom: 6px;">Bengaluru to Hyderabad</h3>
+      <div class="meta-line"><span>Overnight Volvo & Express</span><span>·</span><span class="tabular">From INR 980</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Recommended Hotels</h2>
+    <a href="{{ url_for('hotels') }}" style="color: var(--accent-blue); font-weight: 600; font-size: 14px;">Filter all hotels</a>
+  </div>
+  <div class="grid-3">
+    {% for hotel in featured_hotels %}
+    <div class="card">
+      <div class="meta-line" style="margin-bottom: 8px;">
+        <span>{{ hotel.hotel_category }}</span><span>·</span><span>{{ hotel.star_rating }} Star</span>
+      </div>
+      <h3 style="font-size: 18px; margin-bottom: 6px;">{{ hotel.provider_name }}</h3>
+      <p style="margin: 0 0 14px; color: var(--text-secondary); font-size: 14px;">{{ hotel.location }}</p>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong class="tabular">INR {{ hotel.price }} / night</strong>
+        <a href="{{ url_for('hotels', destination=hotel.destination) }}" class="btn btn-secondary">View Rooms</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-block">
+  <h2 style="margin-bottom: 20px;">Why Choose TravelGo</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3 style="font-size: 17px; margin-bottom: 8px;">01. Atomic Seat Locking</h3>
+      <p style="margin: 0; color: var(--text-secondary);">Bus seat reservations execute conditional database updates so two travellers never receive the same seat.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 17px; margin-bottom: 8px;">02. Instant SNS Alerts</h3>
+      <p style="margin: 0; color: var(--text-secondary);">Confirmations and cancellations trigger Amazon SNS email notifications only after database writes succeed.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size: 17px; margin-bottom: 8px;">03. Transparent Demo Pricing</h3>
+      <p style="margin: 0; color: var(--text-secondary);">Clear demo inventory labels and zero hidden convenience markups with simulated checkout safety.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <h2 style="margin-bottom: 20px;">Traveler Testimonials</h2>
+  <div class="grid-2">
+    <div class="card">
+      <p style="margin: 0 0 12px; color: var(--text-secondary);">"Switching from separate bus and hotel apps to TravelGo saved our team hours when planning our Bengaluru-to-Goa offsite. Seat selection and instant confirmation emails worked smoothly."</p>
+      <div class="meta-line"><strong>Ananya Deshmukh</strong><span>·</span><span>Operations Lead, FinGrid Systems</span></div>
+    </div>
+    <div class="card">
+      <p style="margin: 0 0 12px; color: var(--text-secondary);">"Booking overnight Volvo sleepers and comparing hotel categories on one clean screen made our family trip to Jaipur effortless, and cancelling one extra room took seconds."</p>
+      <div class="meta-line"><strong>Rohan Kulkarni</strong><span>·</span><span>Product Architect, CloudScale India</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchSearchTab(category, btn) {
+    document.querySelectorAll('.tab-btn').forEach(function (el) { el.classList.remove('active'); });
+    btn.classList.add('active');
+    var form = document.getElementById('homeSearchForm');
+    var srcWrap = document.getElementById('sourceFieldWrap');
+    var dateInput = document.getElementById('searchDate');
+    var dateLabel = document.getElementById('dateLabel');
+    var countLabel = document.getElementById('countLabel');
+    var countSelect = document.getElementById('searchCount');
+
+    if (category === 'bus') {
+      form.action = "{{ url_for('buses') }}";
+      srcWrap.style.display = 'flex';
+      dateInput.name = 'date';
+      dateLabel.textContent = 'Journey Date';
+      countSelect.name = 'passengers';
+      countLabel.textContent = 'Passengers';
+    } else if (category === 'train') {
+      form.action = "{{ url_for('trains') }}";
+      srcWrap.style.display = 'flex';
+      dateInput.name = 'date';
+      dateLabel.textContent = 'Journey Date';
+      countSelect.name = 'passengers';
+      countLabel.textContent = 'Passengers';
+    } else if (category === 'flight') {
+      form.action = "{{ url_for('flights') }}";
+      srcWrap.style.display = 'flex';
+      dateInput.name = 'date';
+      dateLabel.textContent = 'Departure Date';
+      countSelect.name = 'passengers';
+      countLabel.textContent = 'Passengers';
+    } else {
+      form.action = "{{ url_for('hotels') }}";
+      srcWrap.style.display = 'none';
+      dateInput.name = 'checkin';
+      dateLabel.textContent = 'Check-in Date';
+      countSelect.name = 'guests';
+      countLabel.textContent = 'Guests';
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+{% block title %}Bus Search & Seat Selection — TravelGo{% endblock %}
+
+{% block head_extra %}
+<style>
+  .seat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 48px);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .seat-btn {
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+  .seat-btn.selected {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #FFFFFF;
+  }
+  .seat-btn.booked {
+    background: #E2E8F0;
+    border-color: #CBD5E1;
+    color: #94A3B8;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .bus-modal-grid {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .bus-modal-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 28px; margin-bottom: 6px;">Bus Tickets &amp; Interactive Seat Selection</h1>
+<p style="color: var(--text-secondary); margin: 0 0 20px;">Compare AC Sleeper, Semi-Sleeper, Electric EV, Double-Decker, Executive Seater, and Express coaches. Confirmed seats are atomically locked.</p>
+
+<form method="GET" action="{{ url_for('buses') }}" class="card" style="margin-bottom: 24px;">
+  <div class="grid-5" style="align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="source">From</label>
+      <input id="source" name="source" type="text" class="form-control" value="{{ source }}" placeholder="e.g. Bengaluru, Mumbai" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="destination">To</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Hyderabad, Pune" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="coach_type">Coach Type</label>
+      <select id="coach_type" name="coach_type" class="form-control">
+        <option value="">All Coach Types</option>
+        <option value="AC Sleeper" {% if coach_type == 'AC Sleeper' %}selected{% endif %}>AC Sleeper (2+1)</option>
+        <option value="Semi-Sleeper" {% if coach_type == 'Semi-Sleeper' %}selected{% endif %}>AC Semi-Sleeper</option>
+        <option value="Electric" {% if coach_type == 'Electric' %}selected{% endif %}>Electric Intercity EV</option>
+        <option value="Double-Decker" {% if coach_type == 'Double-Decker' %}selected{% endif %}>Luxury Double-Decker</option>
+        <option value="Executive Seater" {% if coach_type == 'Executive Seater' %}selected{% endif %}>Executive Seater (2+2)</option>
+        <option value="Non-AC" {% if coach_type == 'Non-AC' %}selected{% endif %}>Non-AC Express Mini-Coach</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="date">Departure Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ journey_date }}" />
+    </div>
+    <button type="submit" class="btn btn-primary" style="height: 42px;">Search</button>
+  </div>
+  <div class="grid-3" style="margin-top: 12px; gap: 12px; align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="pricing_category">Price Category</label>
+      <select id="pricing_category" name="pricing_category" class="form-control">
+        <option value="">All Price Tiers</option>
+        <option value="BUDGET" {% if pricing_category == 'BUDGET' %}selected{% endif %}>Budget</option>
+        <option value="STANDARD" {% if pricing_category == 'STANDARD' %}selected{% endif %}>Standard</option>
+        <option value="PREMIUM" {% if pricing_category == 'PREMIUM' %}selected{% endif %}>Premium</option>
+        <option value="LUXURY" {% if pricing_category == 'LUXURY' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="sort">Sort By</label>
+      <select id="sort" name="sort" class="form-control">
+        <option value="recommended" {% if sort_order == 'recommended' %}selected{% endif %}>Recommended</option>
+        <option value="price_asc" {% if sort_order == 'price_asc' %}selected{% endif %}>Lowest Price First</option>
+        <option value="price_desc" {% if sort_order == 'price_desc' %}selected{% endif %}>Highest Price First</option>
+        <option value="rating_desc" {% if sort_order == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+      </select>
+    </div>
+    <div style="font-size: 13px; color: var(--text-muted); padding-bottom: 8px;">
+      Showing <strong style="color: var(--text-primary);">{{ buses|length }}</strong> bus {{ 'option' if buses|length == 1 else 'options' }}
+    </div>
+  </div>
+</form>
+
+{% if buses %}
+  <div class="profile-grid">
+    {% for bus in buses %}
+    {% set palette = [
+      ('#0F172A', '#1E3A8A', '#F59E0B', '#2563EB'),
+      ('#0C4A6E', '#0284C7', '#FDE68A', '#0EA5E9'),
+      ('#064E3B', '#059669', '#A7F3D0', '#10B981'),
+      ('#312E81', '#2563EB', '#FDBA74', '#1D4ED8'),
+      ('#7C2D12', '#EA580C', '#FEF3C7', '#F97316'),
+      ('#134E4A', '#0D9488', '#CCFBF1', '#14B8A6')
+    ][loop.index0 % 6] %}
+    <article class="profile-card">
+      <div class="profile-banner" aria-hidden="true">
+        <svg viewBox="0 0 400 184" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="busSky{{ loop.index }}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="{{ palette[0] }}" />
+              <stop offset="55%" stop-color="{{ palette[1] }}" />
+              <stop offset="100%" stop-color="{{ palette[2] }}" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="184" fill="url(#busSky{{ loop.index }})" />
+          <path d="M0 132 Q120 96 240 120 T400 108 L400 184 L0 184 Z" fill="#0F172A" opacity="0.28" />
+          <path d="M0 150 Q160 130 400 144 L400 184 L0 184 Z" fill="#1E293B" />
+          <line x1="20" y1="166" x2="380" y2="162" stroke="#FDE68A" stroke-width="2" stroke-dasharray="18 14" opacity="0.75" />
+          {% if 'Double-Decker' in bus.coach_type %}
+            <rect x="88" y="48" width="224" height="90" rx="14" fill="#F8FAFC" />
+            <rect x="102" y="58" width="192" height="22" rx="4" fill="#1E293B" />
+            <rect x="102" y="88" width="142" height="20" rx="4" fill="#1E293B" />
+            <rect x="252" y="88" width="42" height="26" rx="4" fill="#0F172A" />
+            <rect x="102" y="118" width="192" height="7" rx="3" fill="{{ palette[3] }}" />
+          {% else %}
+            <rect x="92" y="76" width="216" height="62" rx="14" fill="#F8FAFC" />
+            <rect x="106" y="88" width="140" height="22" rx="5" fill="#1E293B" />
+            <rect x="254" y="88" width="40" height="26" rx="5" fill="#0F172A" />
+            <rect x="106" y="118" width="184" height="6" rx="3" fill="{{ palette[3] }}" />
+          {% endif %}
+          <circle cx="142" cy="140" r="11" fill="#0F172A" />
+          <circle cx="142" cy="140" r="5" fill="#CBD5E1" />
+          <circle cx="266" cy="140" r="11" fill="#0F172A" />
+          <circle cx="266" cy="140" r="5" fill="#CBD5E1" />
+        </svg>
+      </div>
+
+      <div class="profile-body">
+        <div class="profile-meta">
+          <span class="tier-badge tier-{{ bus.pricing_category or 'STANDARD' }}">{{ bus.pricing_category or 'STANDARD' }}</span>
+          <span>·</span>
+          <span>{{ bus.coach_type }}</span>
+          <span>·</span>
+          <span><span class="profile-star">★</span> <strong class="tabular">{{ '%.1f'|format(bus.rating or 4.7) }}</strong> ({{ bus.review_count or 210 }})</span>
+          <span>·</span>
+          <span class="mono">{{ bus.code or bus.route_code }}</span>
+        </div>
+
+        <h2 class="profile-title">{{ bus.provider_name }}</h2>
+        <p class="profile-subtitle">{{ bus.operator_subtitle or 'Intercity Coach Lines' }}{% if bus.vehicle_model %} · {{ bus.vehicle_model }}{% endif %}</p>
+
+        <div class="profile-timeline">
+          <div>
+            <div class="profile-time">{{ bus.departure_time }}</div>
+            <div class="profile-place">{{ bus.source }}</div>
+          </div>
+          <div class="profile-duration">
+            <div>{{ bus.duration }}</div>
+            <div>&rarr;</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="profile-time">{{ bus.arrival_time }}</div>
+            <div class="profile-place">{{ bus.destination }}</div>
+          </div>
+        </div>
+
+        <p class="profile-amenities">{{ bus.amenities[:4]|join(' · ') }}</p>
+
+        <div class="profile-footer">
+          <div class="profile-footer-inner">
+            <div>
+              <div><span class="profile-price">&#8377;{{ bus.price }}</span> <span class="profile-unit">/ seat</span></div>
+              <div class="profile-avail">{{ bus.available_seats }} seats left</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick='selectBus({{ bus|tojson }})'>Select Seats</button>
+          </div>
+          <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px; font-size: 12.5px;" onclick="openOfficialWebsiteModal('{{ bus.inventory_id }}')">Book on Official Website</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin: 0; color: var(--text-secondary);">No buses matched your route filter. Clear filters to view all active routes.</p>
+  </div>
+{% endif %}
+
+<div id="busModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="selectedBusTitle">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <div>
+        <h2 id="selectedBusTitle" style="font-size: 20px; margin-bottom: 2px;">Select Seats</h2>
+        <p id="selectedBusSub" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="closeBusModal()" aria-label="Close seat selection">Close</button>
+    </div>
+
+    <div id="busVehicleBox" style="display: none; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; margin-bottom: 14px; font-size: 12px; color: #334155;">
+      <div style="font-weight: 700; color: #0F172A;" id="busVehicleModel"></div>
+      <div style="margin-top: 2px;" id="busVehicleSpecs"></div>
+    </div>
+
+    <div class="bus-modal-grid">
+      <div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+          White: Open · Blue: Picked · Grey: Booked
+        </div>
+        <div id="seatGrid" class="seat-grid"></div>
+      </div>
+
+      <form id="busBookForm" method="POST" action="{{ url_for('book') }}" data-loading-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="booking_type" value="bus" />
+        <input type="hidden" name="inventory_id" id="busInventoryId" />
+        <input type="hidden" name="journey_date" value="{{ journey_date }}" />
+        <input type="hidden" name="selected_seats" id="selectedSeatsInput" />
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}" />
+
+        <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 14px; font-size: 13px;">
+          <div>Selected Seats: <strong id="seatsDisplay">None</strong></div>
+          <div style="margin-top: 4px;">Total Fare: <strong class="tabular" id="busTotalFare">&#8377;0</strong></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="busPassengerName">Passenger Name</label>
+          <input id="busPassengerName" name="passenger_name" type="text" class="form-control" required value="{{ current_user.name if current_user else '' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="busPassengerPhone">Contact Phone</label>
+          <input id="busPassengerPhone" name="passenger_phone" type="tel" class="form-control" required value="{{ current_user.phone if current_user else '' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="busPaymentMethod">Payment Gateway</label>
+          <select id="busPaymentMethod" name="payment_method" class="form-control" required>
+            <option value="Paytm">Paytm (Sandbox)</option>
+            <option value="PhonePe">PhonePe (Sandbox)</option>
+            <option value="UPI">UPI (Sandbox)</option>
+            <option value="Debit Card">Debit Card (Sandbox)</option>
+            <option value="Credit Card">Credit Card (Sandbox)</option>
+            <option value="Net Banking">Net Banking (Sandbox)</option>
+          </select>
+          <small style="color: var(--text-muted); font-size: 12px;">Simulated sandbox checkout — never enter real card or PIN numbers.</small>
+        </div>
+        {% if current_user %}
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="confirmBusBtn" disabled>Proceed to Payment</button>
+        {% else %}
+          <a href="{{ url_for('login', next=url_for('buses')) }}" class="btn btn-primary" style="width: 100%;">Sign In to Book</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var activeBus = null;
+  var chosenSeats = [];
+
+  function closeBusModal() {
+    document.getElementById('busModal').classList.remove('open');
+  }
+
+  function selectBus(bus) {
+    activeBus = bus;
+    chosenSeats = [];
+    document.getElementById('selectedBusTitle').textContent = bus.provider_name;
+    document.getElementById('selectedBusSub').textContent = bus.source + ' (' + bus.departure_time + ') → ' + bus.destination + ' (' + bus.arrival_time + ')';
+    document.getElementById('busInventoryId').value = bus.inventory_id;
+
+    var vBox = document.getElementById('busVehicleBox');
+    if (bus.vehicle_model) {
+      document.getElementById('busVehicleModel').textContent = 'Vehicle Profile: ' + bus.vehicle_model;
+      document.getElementById('busVehicleSpecs').textContent = bus.vehicle_specs || '';
+      vBox.style.display = 'block';
+    } else {
+      vBox.style.display = 'none';
+    }
+
+    var grid = document.getElementById('seatGrid');
+    grid.innerHTML = '';
+    var booked = new Set(bus.booked_seats || []);
+
+    for (var i = 1; i <= (bus.total_seats || 24); i++) {
+      var seatCode = 'S' + i;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seat-btn' + (booked.has(seatCode) ? ' booked' : '');
+      btn.textContent = seatCode;
+      btn.disabled = booked.has(seatCode);
+      btn.setAttribute('aria-label', 'Seat ' + seatCode + (booked.has(seatCode) ? ' booked' : ' available'));
+      if (!booked.has(seatCode)) {
+        (function (code, el) {
+          el.addEventListener('click', function () {
+            var idx = chosenSeats.indexOf(code);
+            if (idx >= 0) {
+              chosenSeats.splice(idx, 1);
+              el.classList.remove('selected');
+            } else if (chosenSeats.length < 6) {
+              chosenSeats.push(code);
+              el.classList.add('selected');
+            }
+            updateBusSummary();
+          });
+        })(seatCode, btn);
+      }
+      grid.appendChild(btn);
+    }
+    updateBusSummary();
+    document.getElementById('busModal').classList.add('open');
+  }
+
+  function updateBusSummary() {
+    document.getElementById('selectedSeatsInput').value = chosenSeats.join(',');
+    document.getElementById('seatsDisplay').textContent = chosenSeats.length ? chosenSeats.join(', ') : 'None';
+    var total = activeBus ? chosenSeats.length * Number(activeBus.price) : 0;
+    document.getElementById('busTotalFare').textContent = '₹' + total;
+    var btn = document.getElementById('confirmBusBtn');
+    if (btn) btn.disabled = chosenSeats.length === 0;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeBusModal();
+  });
+</script>
+{% endblock %}

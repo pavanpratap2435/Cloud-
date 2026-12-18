@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.booking_id }} — TravelGo{% endblock %}
+
+{% block content %}
+<div style="max-width: 820px; margin: 16px auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h1 style="font-size: 26px; margin-bottom: 4px;">Booking Summary · <span class="mono">{{ booking.booking_id }}</span></h1>
+      <div class="meta-line">
+        <span>Category: {{ booking.booking_type|title }}</span><span>·</span>
+        <span>Status: <strong class="status-{{ booking.status }}">{{ booking.status }}</strong></span>
+      </div>
+    </div>
+    <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary">All Bookings</a>
+  </div>
+
+  {% if booking.status == 'PENDING' %}
+    <div style="padding: 14px 18px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <strong>Payment Pending:</strong> Complete sandbox verification to confirm seats for this reservation.
+      </div>
+      <a href="{{ url_for('payment_checkout', booking_id=booking.booking_id) }}" class="btn btn-primary">Complete Payment</a>
+    </div>
+  {% endif %}
+
+  <div class="card" style="margin-bottom: 20px;">
+    <div class="grid-2">
+      <div>
+        <h2 style="font-size: 17px; margin-bottom: 10px;">Travel / Stay Details</h2>
+        <p style="margin: 4px 0;"><strong>Provider:</strong> {{ booking.travel_details.provider_name }}</p>
+        <p style="margin: 4px 0;"><strong>Route / City:</strong> {{ booking.source }} &rarr; {{ booking.destination }}</p>
+        <p style="margin: 4px 0;"><strong>Journey / Check-in Date:</strong> <span class="tabular">{{ booking.journey_date }}</span></p>
+        {% if booking.selected_seats %}
+          <p style="margin: 4px 0;"><strong>Selected Seats:</strong> {{ booking.selected_seats|join(', ') }}</p>
+        {% endif %}
+        {% if booking.travel_details.travel_class %}
+          <p style="margin: 4px 0;"><strong>Train Class:</strong> {{ booking.travel_details.travel_class }} (Train #{{ booking.travel_details.train_number }})</p>
+        {% endif %}
+        {% if booking.travel_details.cabin_class %}
+          <p style="margin: 4px 0;"><strong>Cabin:</strong> {{ booking.travel_details.cabin_class }} (Flight {{ booking.travel_details.flight_number }})</p>
+        {% endif %}
+        {% if booking.travel_details.room_type %}
+          <p style="margin: 4px 0;"><strong>Room:</strong> {{ booking.travel_details.room_type }} ({{ booking.travel_details.nights }} nights)</p>
+        {% endif %}
+      </div>
+      <div>
+        <h2 style="font-size: 17px; margin-bottom: 10px;">Passenger &amp; Payment</h2>
+        <p style="margin: 4px 0;"><strong>Primary Name:</strong> {{ booking.passenger_details.name }}</p>
+        <p style="margin: 4px 0;"><strong>Phone:</strong> {{ booking.passenger_details.phone }}</p>
+        <p style="margin: 4px 0;"><strong>Payment Method:</strong> {{ booking.passenger_details.payment_method }} (Sandbox Gateway)</p>
+        <p style="margin: 4px 0;"><strong>Total Amount:</strong> <strong class="tabular">INR {{ booking.amount }}</strong></p>
+        <p style="margin: 4px 0;"><strong>Created At:</strong> <span class="mono" style="font-size: 12px;">{{ booking.created_at }}</span></p>
+      </div>
+    </div>
+
+    {% if booking.price_breakdown %}
+      {% set bd = booking.price_breakdown %}
+      <div style="margin-top: 16px; padding: 14px; background: var(--bg-subtle); border-radius: 10px; font-size: 13.5px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong>Sample Price Breakdown</strong>
+          <span class="tier-badge tier-{{ bd.pricing_category }}">{{ bd.pricing_category }}</span>
+        </div>
+        <div class="grid-4" style="gap: 10px;">
+          <div><span style="color: var(--text-muted);">Base Fare:</span> <strong class="tabular">&#8377;{{ bd.base_fare }}</strong></div>
+          <div><span style="color: var(--text-muted);">Taxes:</span> <strong class="tabular">&#8377;{{ bd.taxes }}</strong></div>
+          <div><span style="color: var(--text-muted);">Provider Fee:</span> <strong class="tabular">&#8377;{{ bd.provider_charges }}</strong></div>
+          <div><span style="color: var(--text-muted);">Additional Fees:</span> <strong class="tabular">&#8377;{{ bd.additional_fees }}</strong></div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if booking.status == 'CONFIRMED' %}
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-hairline); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Need to change plans? Cancelling releases reserved seats immediately and sends an SNS cancellation notice.</span>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" id="cancelArmBtn" class="btn btn-danger" onclick="armCancel()">Cancel Booking</button>
+          <form id="cancelConfirmForm" method="POST" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}" style="display: none; gap: 8px; align-items: center;" data-loading-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-danger">Confirm Cancel</button>
+            <button type="button" class="btn btn-secondary" onclick="disarmCancel()">Keep</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if route %}
+  <div class="card" style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="font-size: 18px; margin-bottom: 4px;">Journey Route &amp; Google Maps</h2>
+        <div class="meta-line">
+          <span>{{ route.origin }} &rarr; {{ route.destination }}</span><span>·</span>
+          <span>Distance: <strong class="tabular">{{ route.distance_km }} km</strong></span><span>·</span>
+          <span>Est. Duration: <strong class="tabular">{{ route.duration_text }}</strong></span>
+        </div>
+      </div>
+      <a href="{{ route.google_maps_nav_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Navigation in Google Maps</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card" style="margin-bottom: 20px;">
+    <h2 style="font-size: 18px; margin-bottom: 12px;">Payment Transaction History</h2>
+    <div id="refundNotice" class="flash flash-error" style="display: none; margin-bottom: 12px;"></div>
+    {% if payments %}
+      {% for p in payments %}
+        <div style="padding: 12px; border: 1px solid var(--border-hairline); border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div class="meta-line">
+              <strong class="mono">{{ p.payment_id }}</strong><span>·</span>
+              <span>{{ p.gateway }}</span><span>·</span>
+              <span class="tabular">INR {{ p.amount }}</span><span>·</span>
+              <strong class="status-{{ p.status }}">{{ p.status }}</strong>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              Order: <span class="mono">{{ p.gateway_order_id }}</span> · Verified via: {{ p.verified_via }}
+            </div>
+          </div>
+          {% if p.status == 'SUCCESS' and p.gateway != 'Cash on Arrival' %}
+            <button type="button" class="btn btn-secondary" onclick="requestRefund('{{ p.payment_id }}', this)">Request Refund</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">No payment records linked to this booking.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="font-size: 18px; margin-bottom: 12px;">Notification Log (Amazon SNS)</h2>
+    {% if notifications %}
+      {% for n in notifications %}
+        <div style="padding: 12px; border: 1px solid var(--border-hairline); border-radius: 8px; margin-bottom: 10px;">
+          <div class="meta-line" style="margin-bottom: 4px;">
+            <strong>{{ n.notification_type }}</strong><span>·</span><span>Status: {{ n.status }}</span><span>·</span><span class="mono">{{ n.created_at }}</span>
+          </div>
+          <pre style="margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--text-secondary);">{{ n.message }}</pre>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">No notification events recorded for this booking.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function armCancel() {
+    document.getElementById('cancelArmBtn').style.display = 'none';
+    document.getElementById('cancelConfirmForm').style.display = 'flex';
+  }
+  function disarmCancel() {
+    document.getElementById('cancelConfirmForm').style.display = 'none';
+    document.getElementById('cancelArmBtn').style.display = 'inline-flex';
+  }
+  function requestRefund(paymentId, btn) {
+    btn.disabled = true;
+    btn.textContent = 'Processing Refund...';
+    fetch('/api/payments/' + encodeURIComponent(paymentId) + '/refund', { method: 'POST' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          var box = document.getElementById('refundNotice');
+          box.textContent = res.d.error || 'Refund failed.';
+          box.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Request Refund';
+          return;
+        }
+        window.location.reload();
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Request Refund';
+      });
+  }
+</script>
+{% endblock %}

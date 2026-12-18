@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Payment Checkout {{ booking.booking_id }} — TravelGo{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 16px auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h1 style="font-size: 26px; margin-bottom: 4px;">Secure Payment Checkout</h1>
+      <div class="meta-line">
+        <span>Booking <strong class="mono">{{ booking.booking_id }}</strong></span><span>·</span>
+        <span>Transaction <strong class="mono">{{ payment.payment_id }}</strong></span><span>·</span>
+        <span>Status: <strong class="status-{{ booking.status }}">{{ booking.status }}</strong></span>
+      </div>
+    </div>
+    <a href="{{ url_for('booking_details', booking_id=booking.booking_id) }}" class="btn btn-secondary">View Booking Summary</a>
+  </div>
+
+  <div class="notice-box">
+    <strong>Sandbox Gateway Verification:</strong> Final payable amount is calculated server-side and signed with HMAC-SHA256. Never enter real card numbers, CVV, or UPI PINs in sandbox evaluation mode.
+  </div>
+
+  <div class="grid-2" style="align-items: start;">
+    <div class="card">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">Select Payment Gateway</h2>
+      <form method="POST" action="{{ url_for('payment_checkout_action', booking_id=booking.booking_id) }}" data-loading-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="payment_id" value="{{ payment.payment_id }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="gatewaySelect">Preferred Payment Method</label>
+          <select id="gatewaySelect" name="gateway" class="form-control">
+            {% for gw in ['Paytm', 'PhonePe', 'UPI', 'Debit Card', 'Credit Card', 'Net Banking'] %}
+              <option value="{{ gw }}" {% if payment.gateway == gw %}selected{% endif %}>{{ gw }} (Sandbox)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 16px; font-size: 12.5px; color: var(--text-secondary);">
+          <div><strong>Order Ref:</strong> <span class="mono">{{ payment.gateway_order_id }}</span></div>
+          <div style="margin-top: 4px;"><strong>HMAC Signature:</strong> <span class="mono">{{ payment.signature[:20] }}...</span></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="submit" name="outcome" value="SUCCESS" class="btn btn-primary" style="width: 100%;">
+            Authorize &amp; Verify Payment (&#8377;{{ booking.amount }})
+          </button>
+          <button type="submit" name="outcome" value="PENDING" class="btn btn-secondary" style="width: 100%;">
+            Simulate Pending Payment
+          </button>
+          <button type="submit" name="outcome" value="FAILED" class="btn btn-danger" style="width: 100%;">
+            Cancel / Simulate Failed Payment
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">Order &amp; Price Breakdown</h2>
+      <p style="margin: 4px 0;"><strong>Provider:</strong> {{ booking.travel_details.provider_name }}</p>
+      <p style="margin: 4px 0;"><strong>Route / Stay:</strong> {{ booking.source }} &rarr; {{ booking.destination }}</p>
+      <p style="margin: 4px 0 14px;"><strong>Date:</strong> <span class="tabular">{{ booking.journey_date }}</span></p>
+
+      {% set bd = booking.price_breakdown %}
+      {% if bd %}
+        <div style="border-top: 1px solid var(--border-hairline); padding-top: 12px; font-size: 14px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Pricing Category</span>
+            <span class="tier-badge tier-{{ bd.pricing_category }}">{{ bd.pricing_category }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Base Fare</span>
+            <span class="tabular">&#8377;{{ bd.base_fare }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Taxes &amp; GST</span>
+            <span class="tabular">&#8377;{{ bd.taxes }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Provider Charges</span>
+            <span class="tabular">&#8377;{{ bd.provider_charges }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span style="color: var(--text-secondary);">Convenience Fees</span>
+            <span class="tabular">&#8377;{{ bd.additional_fees }}</span>
+          </div>
+          <div style="border-top: 1px solid var(--border-hairline); padding-top: 10px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 700;">
+            <span>Final Payable Total</span>
+            <span class="tabular">INR {{ bd.final_amount }}</span>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 12px; color: var(--text-muted);">Sample academic pricing breakdown.</p>
+        </div>
+      {% else %}
+        <div style="border-top: 1px solid var(--border-hairline); padding-top: 10px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 700;">
+          <span>Final Payable Total</span>
+          <span class="tabular">INR {{ booking.amount }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

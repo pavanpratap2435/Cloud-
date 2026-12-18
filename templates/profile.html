@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Profile — TravelGo{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 20px auto;">
+  <div class="card">
+    <h1 style="font-size: 24px; margin-bottom: 6px;">Profile Settings</h1>
+    <p style="color: var(--text-secondary); margin: 0 0 20px; font-size: 14px;">Update your traveler contact information stored in TravelGoUsers.</p>
+    <form method="POST" action="{{ url_for('profile') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="userId">User ID</label>
+        <input id="userId" type="text" class="form-control mono" value="{{ user.user_id }}" disabled />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" type="email" class="form-control" value="{{ user.email }}" disabled />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input id="name" name="name" type="text" class="form-control" required minlength="2" value="{{ user.name }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input id="phone" name="phone" type="tel" class="form-control" required value="{{ user.phone }}" />
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

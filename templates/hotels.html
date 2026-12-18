@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}Hotel Search & Room Booking — TravelGo{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 28px; margin-bottom: 6px;">Hotels &amp; Stays</h1>
+<p style="color: var(--text-secondary); margin: 0 0 20px;">Filter Budget, Standard, Premium, and Luxury hotels by star rating, price range, location, and amenities.</p>
+
+<form method="GET" action="{{ url_for('hotels') }}" class="card" style="margin-bottom: 24px;">
+  <div class="grid-4">
+    <div class="form-group">
+      <label class="form-label" for="destination">Destination or Location</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="Goa, Jaipur, Mumbai..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="category">Hotel Category</label>
+      <select id="category" name="category" class="form-control">
+        <option value="">All Categories</option>
+        <option value="Budget" {% if category == 'Budget' %}selected{% endif %}>Budget</option>
+        <option value="Standard" {% if category == 'Standard' %}selected{% endif %}>Standard</option>
+        <option value="Premium" {% if category == 'Premium' %}selected{% endif %}>Premium</option>
+        <option value="Luxury" {% if category == 'Luxury' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="stars">Minimum Star Rating</label>
+      <select id="stars" name="stars" class="form-control">
+        <option value="0" {% if min_stars == 0 %}selected{% endif %}>Any Rating</option>
+        <option value="3" {% if min_stars == 3 %}selected{% endif %}>3+ Stars</option>
+        <option value="4" {% if min_stars == 4 %}selected{% endif %}>4+ Stars</option>
+        <option value="5" {% if min_stars == 5 %}selected{% endif %}>5 Stars</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="max_price">Max Price / Night (INR)</label>
+      <input id="max_price" name="max_price" type="number" min="1000" max="30000" step="500" class="form-control" value="{{ max_price }}" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="amenity">Amenity Filter</label>
+      <input id="amenity" name="amenity" type="text" class="form-control" value="{{ amenity }}" placeholder="Pool, WiFi, Spa..." />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="checkin">Check-in</label>
+      <input id="checkin" name="checkin" type="date" class="form-control" value="{{ checkin }}" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="checkout">Check-out</label>
+      <input id="checkout" name="checkout" type="date" class="form-control" value="{{ checkout }}" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="pricing_category">Price Category</label>
+      <select id="pricing_category" name="pricing_category" class="form-control">
+        <option value="">All Price Tiers</option>
+        <option value="BUDGET" {% if pricing_category == 'BUDGET' %}selected{% endif %}>Budget</option>
+        <option value="STANDARD" {% if pricing_category == 'STANDARD' %}selected{% endif %}>Standard</option>
+        <option value="PREMIUM" {% if pricing_category == 'PREMIUM' %}selected{% endif %}>Premium</option>
+        <option value="LUXURY" {% if pricing_category == 'LUXURY' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="sort">Sort By</label>
+      <select id="sort" name="sort" class="form-control">
+        <option value="recommended" {% if sort_order == 'recommended' %}selected{% endif %}>Recommended</option>
+        <option value="price_asc" {% if sort_order == 'price_asc' %}selected{% endif %}>Lowest Price First</option>
+        <option value="price_desc" {% if sort_order == 'price_desc' %}selected{% endif %}>Highest Price First</option>
+        <option value="rating_desc" {% if sort_order == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+      </select>
+    </div>
+    <div style="display: flex; align-items: end;">
+      <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px;">Apply Filters</button>
+    </div>
+  </div>
+  <div style="margin-top: 12px; font-size: 13px; color: var(--text-muted);">
+    Showing <strong style="color: var(--text-primary);">{{ hotels|length }}</strong> hotel {{ 'stay' if hotels|length == 1 else 'stays' }}
+  </div>
+</form>
+
+{% if hotels %}
+  <div class="profile-grid">
+    {% for hotel in hotels %}
+    {% set palette = [
+      ('#1E293B', '#0F766E', '#38BDF8', '#1D4ED8'),
+      ('#7C2D12', '#D97706', '#FEF3C7', '#B45309'),
+      ('#0C4A6E', '#0284C7', '#A5F3FC', '#0369A1'),
+      ('#4C1D95', '#7C3AED', '#FDE68A', '#6D28D9'),
+      ('#064E3B', '#10B981', '#D1FAE5', '#047857'),
+      ('#0F172A', '#1E3A8A', '#60A5FA', '#1D4ED8')
+    ][loop.index0 % 6] %}
+    <article class="profile-card">
+      <div class="profile-banner" aria-hidden="true">
+        <svg viewBox="0 0 400 184" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="htlSky{{ loop.index }}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="{{ palette[0] }}" />
+              <stop offset="55%" stop-color="{{ palette[1] }}" />
+              <stop offset="100%" stop-color="{{ palette[2] }}" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="184" fill="url(#htlSky{{ loop.index }})" />
+          <rect x="64" y="44" width="272" height="106" rx="8" fill="#F8FAFC" />
+          <rect x="84" y="64" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="134" y="64" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="184" y="64" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="234" y="64" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="284" y="64" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="84" y="100" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="278" y="100" width="38" height="24" rx="3" fill="#0F172A" />
+          <rect x="164" y="104" width="72" height="46" rx="4" fill="{{ palette[3] }}" />
+          <rect y="148" width="400" height="36" fill="{{ palette[1] }}" opacity="0.65" />
+        </svg>
+      </div>
+
+      <div class="profile-body">
+        <div class="profile-meta">
+          <span class="tier-badge tier-{{ hotel.pricing_category or 'STANDARD' }}">{{ hotel.pricing_category or 'STANDARD' }}</span>
+          <span>·</span>
+          <span>{{ hotel.hotel_category }} · {{ hotel.star_rating }} Star</span>
+          <span>·</span>
+          <span><span class="profile-star">★</span> <strong class="tabular">{{ '%.1f'|format(hotel.rating or 4.6) }}</strong> ({{ hotel.review_count or 220 }})</span>
+          <span>·</span>
+          <span class="mono">{{ hotel.code or hotel.inventory_id }}</span>
+        </div>
+
+        <h2 class="profile-title">{{ hotel.provider_name }}</h2>
+        <p class="profile-subtitle">{{ hotel.location }}{% if hotel.vehicle_model %} · {{ hotel.vehicle_model }}{% endif %}</p>
+
+        <div class="profile-timeline">
+          <div>
+            <div class="profile-time">14:00</div>
+            <div class="profile-place">Check-in</div>
+          </div>
+          <div class="profile-duration">
+            <div>1+ night</div>
+            <div>&rarr;</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="profile-time">11:00</div>
+            <div class="profile-place">Check-out</div>
+          </div>
+        </div>
+
+        <p class="profile-amenities">{{ (hotel.amenities or ['Free Wi-Fi', 'Breakfast'])[:4]|join(' · ') }}</p>
+
+        <div class="profile-footer">
+          <div class="profile-footer-inner">
+            <div>
+              <div><span class="profile-price">&#8377;{{ hotel.price }}</span> <span class="profile-unit">/ night</span></div>
+              <div class="profile-avail">{{ hotel.available_seats }} rooms left</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick='openHotelModal({{ hotel|tojson }})'>Select Room</button>
+          </div>
+          <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px; font-size: 12.5px;" onclick="openOfficialWebsiteModal('{{ hotel.inventory_id }}')">Book on Official Website</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="margin: 0; color: var(--text-secondary);">No hotels matched your selected filters.</p></div>
+{% endif %}
+
+<div id="hotelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hotelModalTitle">
+  <div class="modal-panel" style="max-width: 520px;">
+    <div class="modal-header">
+      <div>
+        <h2 id="hotelModalTitle" style="font-size: 20px; margin-bottom: 2px;">Reserve Room</h2>
+        <p id="hotelModalSub" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="closeHotelModal()" aria-label="Close hotel booking modal">Close</button>
+    </div>
+
+    <div id="hotelVehicleBox" style="display: none; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; margin-bottom: 14px; font-size: 12px; color: #334155;">
+      <div style="font-weight: 700; color: #0F172A;" id="hotelVehicleModel"></div>
+      <div style="margin-top: 2px;" id="hotelVehicleSpecs"></div>
+    </div>
+
+    <form method="POST" action="{{ url_for('book') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="booking_type" value="hotel" />
+      <input type="hidden" name="inventory_id" id="hotelInventoryId" />
+      <input type="hidden" name="journey_date" value="{{ checkin }}" />
+      <input type="hidden" name="checkout_date" value="{{ checkout }}" />
+      <input type="hidden" name="idempotency_key" id="hotelIdemKey" value="{{ idempotency_key }}" />
+
+      <div class="form-group">
+        <label class="form-label" for="hotelRoomSelect">Room Type</label>
+        <select id="hotelRoomSelect" name="room_type" class="form-control"></select>
+      </div>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="hotelRooms">Rooms</label>
+          <input id="hotelRooms" name="rooms" type="number" min="1" max="5" value="{{ rooms }}" class="form-control" oninput="updateHotelTotal()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="hotelNights">Nights</label>
+          <input id="hotelNights" name="nights" type="number" min="1" max="30" value="2" class="form-control" oninput="updateHotelTotal()" />
+        </div>
+      </div>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="hotelPaxName">Primary Guest Name</label>
+          <input id="hotelPaxName" name="passenger_name" type="text" class="form-control" required value="{{ current_user.name if current_user else '' }}" placeholder="Guest Name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="hotelPhone">Contact Phone</label>
+          <input id="hotelPhone" name="passenger_phone" type="tel" class="form-control" required value="{{ current_user.phone if current_user else '' }}" placeholder="Phone" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="hotelPayment">Payment Method (Sandbox)</label>
+        <select id="hotelPayment" name="payment_method" class="form-control">
+          <option value="Paytm">Paytm (Sandbox)</option>
+          <option value="PhonePe">PhonePe (Sandbox)</option>
+          <option value="UPI">UPI (Sandbox)</option>
+          <option value="Credit Card">Credit Card (Sandbox)</option>
+          <option value="Debit Card">Debit Card (Sandbox)</option>
+          <option value="Net Banking">Net Banking (Sandbox)</option>
+          <option id="hotelCashOpt" value="Cash on Arrival">Cash on Arrival</option>
+        </select>
+      </div>
+
+      <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Estimated Stay Base (+ taxes at checkout)</span>
+        <strong id="hotelTotalFare" class="tabular" style="font-size: 18px;">&#8377;0</strong>
+      </div>
+
+      {% if current_user %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Checkout</button>
+      {% else %}
+        <a href="{{ url_for('login', next=url_for('hotels')) }}" class="btn btn-primary" style="width: 100%;">Sign In to Reserve</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var activeHotel = null;
+
+  function closeHotelModal() {
+    document.getElementById('hotelModal').classList.remove('open');
+  }
+
+  function openHotelModal(hotel) {
+    activeHotel = hotel;
+    document.getElementById('hotelModalTitle').textContent = hotel.provider_name;
+    document.getElementById('hotelModalSub').textContent = hotel.location + ' · ' + hotel.hotel_category + ' (' + hotel.star_rating + ' Star)';
+    document.getElementById('hotelInventoryId').value = hotel.inventory_id;
+    document.getElementById('hotelIdemKey').value = '{{ idempotency_key }}-' + hotel.inventory_id;
+
+    var vBox = document.getElementById('hotelVehicleBox');
+    if (hotel.vehicle_model) {
+      document.getElementById('hotelVehicleModel').textContent = 'Property Profile: ' + hotel.vehicle_model;
+      document.getElementById('hotelVehicleSpecs').textContent = hotel.vehicle_specs || '';
+      vBox.style.display = 'block';
+    } else {
+      vBox.style.display = 'none';
+    }
+
+    var sel = document.getElementById('hotelRoomSelect');
+    sel.innerHTML = '';
+    (hotel.room_types || ['Standard Room']).forEach(function (rt) {
+      var opt = document.createElement('option');
+      opt.value = rt;
+      opt.textContent = rt;
+      sel.appendChild(opt);
+    });
+
+    var cashOpt = document.getElementById('hotelCashOpt');
+    cashOpt.style.display = hotel.cash_on_arrival ? 'block' : 'none';
+    updateHotelTotal();
+    document.getElementById('hotelModal').classList.add('open');
+  }
+
+  function updateHotelTotal() {
+    if (!activeHotel) return;
+    var rooms = Number(document.getElementById('hotelRooms').value || 1);
+    var nights = Number(document.getElementById('hotelNights').value || 1);
+    var price = Number(activeHotel.price || 0);
+    document.getElementById('hotelTotalFare').textContent = '₹' + (price * rooms * nights);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeHotelModal();
+  });
+</script>
+{% endblock %}

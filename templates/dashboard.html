@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TravelGo{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 28px; margin-bottom: 4px;">Welcome, {{ current_user.name }}</h1>
+    <div class="meta-line"><span>{{ current_user.email }}</span><span>·</span><span>Storage: {{ storage_mode }}</span></div>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <a href="{{ url_for('profile') }}" class="btn btn-secondary">Edit Profile</a>
+    <form method="POST" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-secondary">Sign Out</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom: 32px;">
+  <div class="card">
+    <div style="font-size: 13px; color: var(--text-muted);">Total Bookings</div>
+    <div class="tabular" style="font-size: 28px; font-weight: 700;">{{ total_bookings }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size: 13px; color: var(--text-muted);">Confirmed Trips</div>
+    <div class="tabular" style="font-size: 28px; font-weight: 700; color: var(--success-text);">{{ confirmed_count }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size: 13px; color: var(--text-muted);">Cancelled Trips</div>
+    <div class="tabular" style="font-size: 28px; font-weight: 700; color: var(--text-secondary);">{{ cancelled_count }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size: 13px; color: var(--text-muted);">Active Spend</div>
+    <div class="tabular" style="font-size: 28px; font-weight: 700;">INR {{ "%.0f"|format(total_spent) }}</div>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom: 32px;">
+  <a href="{{ url_for('buses') }}" class="card" style="display: block;">
+    <h3 style="font-size: 16px; margin-bottom: 4px;">Book Bus Tickets</h3>
+    <span style="font-size: 13px; color: var(--accent-blue);">Visual seat layout</span>
+  </a>
+  <a href="{{ url_for('trains') }}" class="card" style="display: block;">
+    <h3 style="font-size: 16px; margin-bottom: 4px;">Book Train Tickets</h3>
+    <span style="font-size: 13px; color: var(--accent-blue);">Multi-class demo fares</span>
+  </a>
+  <a href="{{ url_for('flights') }}" class="card" style="display: block;">
+    <h3 style="font-size: 16px; margin-bottom: 4px;">Book Flight Tickets</h3>
+    <span style="font-size: 13px; color: var(--accent-blue);">Economy & Business</span>
+  </a>
+  <a href="{{ url_for('hotels') }}" class="card" style="display: block;">
+    <h3 style="font-size: 16px; margin-bottom: 4px;">Book Hotel Rooms</h3>
+    <span style="font-size: 13px; color: var(--accent-blue);">Filter by stars & budget</span>
+  </a>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h2 style="font-size: 20px; margin: 0;">Recent Bookings</h2>
+    <a href="{{ url_for('my_bookings') }}" style="color: var(--accent-blue); font-size: 14px; font-weight: 600;">View all bookings</a>
+  </div>
+  {% if recent_bookings %}
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-hairline); text-align: left; color: var(--text-muted);">
+            <th style="padding: 10px 8px;">Booking ID</th>
+            <th style="padding: 10px 8px;">Category</th>
+            <th style="padding: 10px 8px;">Route / Property</th>
+            <th style="padding: 10px 8px;">Date</th>
+            <th style="padding: 10px 8px;">Amount</th>
+            <th style="padding: 10px 8px;">Status</th>
+            <th style="padding: 10px 8px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+          <tr style="border-bottom: 1px solid var(--border-hairline);">
+            <td class="mono" style="padding: 12px 8px;">{{ b.booking_id }}</td>
+            <td style="padding: 12px 8px;">{{ b.booking_type|title }}</td>
+            <td style="padding: 12px 8px;">{{ b.source }} &rarr; {{ b.destination }}</td>
+            <td class="tabular" style="padding: 12px 8px;">{{ b.journey_date }}</td>
+            <td class="tabular" style="padding: 12px 8px;">INR {{ b.amount }}</td>
+            <td class="status-{{ b.status }}" style="padding: 12px 8px; font-weight: 600;">{{ b.status }}</td>
+            <td style="padding: 12px 8px; display: flex; gap: 10px; align-items: center;">
+              <a href="{{ url_for('booking_details', booking_id=b.booking_id) }}" style="color: var(--accent-blue); font-weight: 600;">Details</a>
+              {% if b.status == 'PENDING' %}
+                <a href="{{ url_for('payment_checkout', booking_id=b.booking_id) }}" style="color: #B45309; font-weight: 600;">Pay Now</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: var(--text-secondary); margin: 0;">No bookings yet. Choose a travel category above to make your first reservation.</p>
+  {% endif %}
+</div>
+
+<div class="grid-2" style="margin-top: 28px; align-items: start;">
+  <div class="card">
+    <h2 style="font-size: 20px; margin-bottom: 6px;">Route Overview &amp; Google Maps</h2>
+    <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 14px;">Calculate intercity distance, estimated travel duration, and open turn-by-turn navigation.</p>
+    <div class="grid-2" style="gap: 10px;">
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label class="form-label" for="dashOrigin">Origin City</label>
+        <input id="dashOrigin" type="text" class="form-control" value="Bengaluru" placeholder="e.g. Bengaluru" />
+      </div>
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label class="form-label" for="dashDest">Destination City</label>
+        <input id="dashDest" type="text" class="form-control" value="Hyderabad" placeholder="e.g. Hyderabad" />
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
+      <select id="dashMode" class="form-control" style="max-width: 160px;">
+        <option value="DRIVE">Drive (Bus/Car)</option>
+        <option value="TRANSIT">Rail / Transit</option>
+        <option value="WALK">Walking</option>
+      </select>
+      <button type="button" class="btn btn-primary" onclick="computeDashRoute()">Calculate Route</button>
+      <button type="button" class="btn btn-secondary" onclick="useDashGeolocation()">My Location</button>
+    </div>
+    <div id="dashRouteResult" style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; font-size: 13px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span>Distance: <strong id="dashDist" class="tabular">—</strong></span>
+        <span>Duration: <strong id="dashDur" class="tabular">—</strong></span>
+      </div>
+      <div id="dashWaypoints" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Enter cities above to preview route corridor.</div>
+      <a id="dashMapsNav" href="https://www.google.com/maps/dir/?api=1&origin=Bengaluru&destination=Hyderabad&travelmode=driving" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;">Open Navigation in Google Maps</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size: 20px; margin-bottom: 14px;">Recent Payment Transactions</h2>
+    {% if payments %}
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-hairline); text-align: left; color: var(--text-muted);">
+              <th style="padding: 8px 6px;">Payment ID</th>
+              <th style="padding: 8px 6px;">Gateway</th>
+              <th style="padding: 8px 6px;">Amount</th>
+              <th style="padding: 8px 6px;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr style="border-bottom: 1px solid var(--border-hairline);">
+              <td class="mono" style="padding: 10px 6px;"><a href="{{ url_for('booking_details', booking_id=p.booking_id) }}" style="color: var(--accent-blue);">{{ p.payment_id }}</a></td>
+              <td style="padding: 10px 6px;">{{ p.gateway }}</td>
+              <td class="tabular" style="padding: 10px 6px;">INR {{ p.amount }}</td>
+              <td class="status-{{ p.status }}" style="padding: 10px 6px; font-weight: 600;">{{ p.status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-secondary); margin: 0; font-size: 14px;">No payment transactions recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function computeDashRoute() {
+    var origin = document.getElementById('dashOrigin').value.trim();
+    var dest = document.getElementById('dashDest').value.trim();
+    var mode = document.getElementById('dashMode').value;
+    if (!origin || !dest) return;
+    fetch('/api/maps/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: origin, destination: dest, travel_mode: mode })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.route) return;
+        document.getElementById('dashDist').textContent = data.route.distance_km + ' km';
+        document.getElementById('dashDur').textContent = data.route.duration_text;
+        document.getElementById('dashWaypoints').textContent = 'Corridor: ' + (data.route.waypoints || []).map(function (w) { return w.name; }).join(' → ');
+        document.getElementById('dashMapsNav').setAttribute('href', data.route.google_maps_nav_url);
+      });
+  }
+
+  function useDashGeolocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      document.getElementById('dashOrigin').value = pos.coords.latitude.toFixed(4) + ',' + pos.coords.longitude.toFixed(4);
+      computeDashRoute();
+    });
+  }
+
+  computeDashRoute();
+</script>
+{% endblock %}

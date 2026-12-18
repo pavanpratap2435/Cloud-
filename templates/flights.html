@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Flight Search & Demo Inventory — TravelGo{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 28px; margin-bottom: 6px;">Flight Search &amp; Cabin Selection</h1>
+<div class="notice-box">
+  <strong>Demo Flight Inventory Notice:</strong> Flight fares and seat counts shown here are sample academic listings and are separate from live airline GDS / NDC systems.
+</div>
+
+<form method="GET" action="{{ url_for('flights') }}" class="card" style="margin-bottom: 24px;">
+  <div class="grid-4" style="align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="source">Departure Airport</label>
+      <input id="source" name="source" type="text" class="form-control" value="{{ source }}" placeholder="e.g. Bengaluru, Mumbai" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="destination">Destination Airport</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Delhi, Goa" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="date">Departure Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ departure_date }}" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="return_date">Return Date (Optional)</label>
+      <div style="display: flex; gap: 8px;">
+        <input id="return_date" name="return_date" type="date" class="form-control" value="{{ return_date }}" />
+        <button type="submit" class="btn btn-primary" style="height: 42px;">Search</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top: 12px; gap: 12px; align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="pricing_category">Price Category</label>
+      <select id="pricing_category" name="pricing_category" class="form-control">
+        <option value="">All Price Tiers</option>
+        <option value="BUDGET" {% if pricing_category == 'BUDGET' %}selected{% endif %}>Budget</option>
+        <option value="STANDARD" {% if pricing_category == 'STANDARD' %}selected{% endif %}>Standard</option>
+        <option value="PREMIUM" {% if pricing_category == 'PREMIUM' %}selected{% endif %}>Premium</option>
+        <option value="LUXURY" {% if pricing_category == 'LUXURY' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="sort">Sort By</label>
+      <select id="sort" name="sort" class="form-control">
+        <option value="recommended" {% if sort_order == 'recommended' %}selected{% endif %}>Recommended</option>
+        <option value="price_asc" {% if sort_order == 'price_asc' %}selected{% endif %}>Lowest Price First</option>
+        <option value="price_desc" {% if sort_order == 'price_desc' %}selected{% endif %}>Highest Price First</option>
+        <option value="rating_desc" {% if sort_order == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+      </select>
+    </div>
+    <div style="font-size: 13px; color: var(--text-muted); padding-bottom: 8px;">
+      Showing <strong style="color: var(--text-primary);">{{ flights|length }}</strong> demo flight {{ 'option' if flights|length == 1 else 'options' }}
+    </div>
+  </div>
+</form>
+
+{% if flights %}
+  <div class="profile-grid">
+    {% for flight in flights %}
+    {% set palette = [
+      ('#0C4A6E', '#0284C7', '#BAE6FD', '#0284C7'),
+      ('#450A0A', '#B91C1C', '#FDE68A', '#DC2626'),
+      ('#0E7490', '#06B6D4', '#E0F2FE', '#F97316'),
+      ('#3B0764', '#6D28D9', '#FDE68A', '#7C3AED'),
+      ('#020617', '#0F172A', '#1E3A8A', '#EF4444'),
+      ('#1E3A8A', '#38BDF8', '#F0FDF4', '#0284C7')
+    ][loop.index0 % 6] %}
+    <article class="profile-card">
+      <div class="profile-banner" aria-hidden="true">
+        <svg viewBox="0 0 400 184" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fltSky{{ loop.index }}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="{{ palette[0] }}" />
+              <stop offset="55%" stop-color="{{ palette[1] }}" />
+              <stop offset="100%" stop-color="{{ palette[2] }}" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="184" fill="url(#fltSky{{ loop.index }})" />
+          <ellipse cx="95" cy="145" rx="85" ry="22" fill="#FFFFFF" opacity="0.22" />
+          <ellipse cx="265" cy="156" rx="110" ry="26" fill="#FFFFFF" opacity="0.28" />
+          <g transform="translate(88 54)">
+            <path d="M24 44 L178 24 Q205 21 214 31 Q205 42 178 44 L36 52 L14 64 L4 60 L14 45 L4 34 L16 30 Z" fill="#FFFFFF" />
+            <path d="M96 32 L134 6 L150 8 L124 30 Z" fill="#E2E8F0" />
+            <path d="M92 44 L126 70 L142 68 L114 43 Z" fill="#CBD5E1" />
+            <rect x="64" y="34" width="96" height="4" rx="2" fill="{{ palette[3] }}" opacity="0.65" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="profile-body">
+        <div class="profile-meta">
+          <span class="tier-badge tier-{{ flight.pricing_category or 'STANDARD' }}">{{ flight.pricing_category or 'STANDARD' }}</span>
+          <span>·</span>
+          <span>{{ flight.stops or 'Non-stop' }} · Economy / Business</span>
+          <span>·</span>
+          <span><span class="profile-star">★</span> <strong class="tabular">{{ '%.1f'|format(flight.rating or 4.7) }}</strong> ({{ flight.review_count or 360 }})</span>
+          <span>·</span>
+          <span class="mono">{{ flight.flight_number }}</span>
+        </div>
+
+        <h2 class="profile-title">{{ flight.provider_name }}</h2>
+        <p class="profile-subtitle">{{ flight.operator_subtitle or 'Demo Airline Inventory' }}{% if flight.vehicle_model %} · {{ flight.vehicle_model }}{% endif %}</p>
+
+        <div class="profile-timeline">
+          <div>
+            <div class="profile-time">{{ flight.departure_time }}</div>
+            <div class="profile-place">{{ flight.source }}</div>
+          </div>
+          <div class="profile-duration">
+            <div>{{ flight.duration }}</div>
+            <div>&rarr;</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="profile-time">{{ flight.arrival_time }}</div>
+            <div class="profile-place">{{ flight.destination }}</div>
+          </div>
+        </div>
+
+        <p class="profile-amenities">{{ (flight.amenities or ['15kg Check-in', '7kg Cabin Bag'])[:4]|join(' · ') }}</p>
+
+        <div class="profile-footer">
+          <div class="profile-footer-inner">
+            <div>
+              <div><span class="profile-price">&#8377;{{ flight.cabin_prices.Economy }}</span> <span class="profile-unit">/ Economy</span></div>
+              <div class="profile-avail">{{ flight.available_seats }} seats left</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick='openFlightModal({{ flight|tojson }})'>Select Cabin</button>
+          </div>
+          <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px; font-size: 12.5px;" onclick="openOfficialWebsiteModal('{{ flight.inventory_id }}')">Book on Official Website</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="margin: 0; color: var(--text-secondary);">No demo flights matched your route criteria.</p></div>
+{% endif %}
+
+<div id="flightModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="flightModalTitle">
+  <div class="modal-panel" style="max-width: 500px;">
+    <div class="modal-header">
+      <div>
+        <h2 id="flightModalTitle" style="font-size: 20px; margin-bottom: 2px;">Select Flight Cabin</h2>
+        <p id="flightModalSub" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="closeFlightModal()" aria-label="Close flight booking modal">Close</button>
+    </div>
+
+    <div id="flightVehicleBox" style="display: none; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; margin-bottom: 14px; font-size: 12px; color: #334155;">
+      <div style="font-weight: 700; color: #0F172A;" id="flightVehicleModel"></div>
+      <div style="margin-top: 2px;" id="flightVehicleSpecs"></div>
+    </div>
+
+    <form method="POST" action="{{ url_for('book') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="booking_type" value="flight" />
+      <input type="hidden" name="inventory_id" id="flightInventoryId" />
+      <input type="hidden" name="journey_date" value="{{ departure_date }}" />
+      <input type="hidden" name="return_date" value="{{ return_date }}" />
+      <input type="hidden" name="idempotency_key" id="flightIdemKey" value="{{ idempotency_key }}" />
+
+      <div class="form-group">
+        <label class="form-label" for="flightCabinSelect">Cabin Class</label>
+        <select id="flightCabinSelect" name="cabin_class" class="form-control" onchange="updateFlightTotal()"></select>
+      </div>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="flightQty">Passengers</label>
+          <input id="flightQty" name="quantity" type="number" min="1" max="6" value="{{ passengers }}" class="form-control" required oninput="updateFlightTotal()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="flightPhone">Contact Phone</label>
+          <input id="flightPhone" name="passenger_phone" type="tel" class="form-control" required value="{{ current_user.phone if current_user else '' }}" placeholder="Phone" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="flightPaxName">Passenger Name</label>
+        <input id="flightPaxName" name="passenger_name" type="text" class="form-control" required value="{{ current_user.name if current_user else '' }}" placeholder="Full Name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="flightPayment">Payment Gateway</label>
+        <select id="flightPayment" name="payment_method" class="form-control">
+          <option value="Paytm">Paytm (Sandbox)</option>
+          <option value="PhonePe">PhonePe (Sandbox)</option>
+          <option value="UPI">UPI (Sandbox)</option>
+          <option value="Credit Card">Credit Card (Sandbox)</option>
+          <option value="Debit Card">Debit Card (Sandbox)</option>
+          <option value="Net Banking">Net Banking (Sandbox)</option>
+        </select>
+      </div>
+
+      <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Estimated Base Fare (+ taxes at checkout)</span>
+        <strong id="flightTotalFare" class="tabular" style="font-size: 18px;">&#8377;0</strong>
+      </div>
+
+      {% if current_user %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Payment</button>
+      {% else %}
+        <a href="{{ url_for('login', next=url_for('flights')) }}" class="btn btn-primary" style="width: 100%;">Sign In to Book</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var activeFlight = null;
+
+  function closeFlightModal() {
+    document.getElementById('flightModal').classList.remove('open');
+  }
+
+  function openFlightModal(flight) {
+    activeFlight = flight;
+    document.getElementById('flightModalTitle').textContent = flight.provider_name + ' (' + flight.flight_number + ')';
+    document.getElementById('flightModalSub').textContent = flight.source + ' (' + flight.departure_time + ') → ' + flight.destination + ' (' + flight.arrival_time + ')';
+    document.getElementById('flightInventoryId').value = flight.inventory_id;
+    document.getElementById('flightIdemKey').value = '{{ idempotency_key }}-' + flight.inventory_id;
+
+    var vBox = document.getElementById('flightVehicleBox');
+    if (flight.vehicle_model) {
+      document.getElementById('flightVehicleModel').textContent = 'Aircraft Profile: ' + flight.vehicle_model;
+      document.getElementById('flightVehicleSpecs').textContent = flight.vehicle_specs || '';
+      vBox.style.display = 'block';
+    } else {
+      vBox.style.display = 'none';
+    }
+
+    var sel = document.getElementById('flightCabinSelect');
+    sel.innerHTML = '';
+    var cabins = flight.cabin_prices || { Economy: flight.price };
+    Object.keys(cabins).forEach(function (cabin) {
+      var opt = document.createElement('option');
+      opt.value = cabin;
+      opt.textContent = cabin + ' — ₹' + cabins[cabin];
+      sel.appendChild(opt);
+    });
+    updateFlightTotal();
+    document.getElementById('flightModal').classList.add('open');
+  }
+
+  function updateFlightTotal() {
+    if (!activeFlight) return;
+    var cabin = document.getElementById('flightCabinSelect').value;
+    var qty = Number(document.getElementById('flightQty').value || 1);
+    var fare = Number((activeFlight.cabin_prices && activeFlight.cabin_prices[cabin]) || activeFlight.price || 0);
+    document.getElementById('flightTotalFare').textContent = '₹' + (fare * qty);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeFlightModal();
+  });
+</script>
+{% endblock %}

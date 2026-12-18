@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Train Search & Demo Availability — TravelGo{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 28px; margin-bottom: 6px;">Train Search &amp; Class Booking</h1>
+<div class="notice-box">
+  <strong>Demo Train Availability Notice:</strong> Listings below use curated sample schedules for academic evaluation and are distinct from live Indian Railways (IRCTC) PNR/seat feeds.
+</div>
+
+<form method="GET" action="{{ url_for('trains') }}" class="card" style="margin-bottom: 24px;">
+  <div class="grid-4" style="align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="source">Source Station</label>
+      <input id="source" name="source" type="text" class="form-control" value="{{ source }}" placeholder="e.g. Bengaluru, Pune" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="destination">Destination Station</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Hyderabad, Mumbai" />
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="date">Journey Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ journey_date }}" />
+    </div>
+    <button type="submit" class="btn btn-primary" style="height: 42px;">Search Trains</button>
+  </div>
+  <div class="grid-3" style="margin-top: 12px; gap: 12px; align-items: end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="pricing_category">Price Category</label>
+      <select id="pricing_category" name="pricing_category" class="form-control">
+        <option value="">All Price Tiers</option>
+        <option value="BUDGET" {% if pricing_category == 'BUDGET' %}selected{% endif %}>Budget</option>
+        <option value="STANDARD" {% if pricing_category == 'STANDARD' %}selected{% endif %}>Standard</option>
+        <option value="PREMIUM" {% if pricing_category == 'PREMIUM' %}selected{% endif %}>Premium</option>
+        <option value="LUXURY" {% if pricing_category == 'LUXURY' %}selected{% endif %}>Luxury</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" for="sort">Sort By</label>
+      <select id="sort" name="sort" class="form-control">
+        <option value="recommended" {% if sort_order == 'recommended' %}selected{% endif %}>Recommended</option>
+        <option value="price_asc" {% if sort_order == 'price_asc' %}selected{% endif %}>Lowest Price First</option>
+        <option value="price_desc" {% if sort_order == 'price_desc' %}selected{% endif %}>Highest Price First</option>
+        <option value="rating_desc" {% if sort_order == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+      </select>
+    </div>
+    <div style="font-size: 13px; color: var(--text-muted); padding-bottom: 8px;">
+      Showing <strong style="color: var(--text-primary);">{{ trains|length }}</strong> demo train {{ 'option' if trains|length == 1 else 'options' }}
+    </div>
+  </div>
+</form>
+
+{% if trains %}
+  <div class="profile-grid">
+    {% for train in trains %}
+    {% set first_class = (train.classes.keys()|list)[0] if train.classes else 'CC' %}
+    {% set lowest_fare = (train.classes.values()|min) if train.classes else train.price %}
+    {% set palette = [
+      ('#0F172A', '#1D4ED8', '#38BDF8', '#2563EB'),
+      ('#064E3B', '#059669', '#A7F3D0', '#0D9488'),
+      ('#7C2D12', '#F59E0B', '#FEF3C7', '#1D4ED8'),
+      ('#0F172A', '#312E81', '#6366F1', '#DC2626'),
+      ('#0C4A6E', '#0284C7', '#FDBA74', '#EA580C'),
+      ('#1E293B', '#475569', '#BAE6FD', '#16A34A')
+    ][loop.index0 % 6] %}
+    <article class="profile-card">
+      <div class="profile-banner" aria-hidden="true">
+        <svg viewBox="0 0 400 184" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="trainSky{{ loop.index }}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="{{ palette[0] }}" />
+              <stop offset="60%" stop-color="{{ palette[1] }}" />
+              <stop offset="100%" stop-color="{{ palette[2] }}" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="184" fill="url(#trainSky{{ loop.index }})" />
+          <path d="M0 130 L90 88 L175 122 L285 80 L400 124 L400 184 L0 184 Z" fill="#0F172A" opacity="0.34" />
+          <rect y="144" width="400" height="40" fill="#1E293B" />
+          <line x1="0" y1="148" x2="400" y2="148" stroke="#64748B" stroke-width="3" />
+          <path d="M56 96 H312 Q350 96 364 134 H56 Z" fill="#F8FAFC" />
+          <rect x="64" y="106" width="52" height="16" rx="3" fill="#0F172A" />
+          <rect x="124" y="106" width="52" height="16" rx="3" fill="#0F172A" />
+          <rect x="184" y="106" width="52" height="16" rx="3" fill="#0F172A" />
+          <rect x="244" y="106" width="52" height="16" rx="3" fill="#0F172A" />
+          <path d="M306 106 H342 L352 122 H306 Z" fill="#0F172A" />
+          <rect x="56" y="128" width="302" height="5" fill="{{ palette[3] }}" />
+        </svg>
+      </div>
+
+      <div class="profile-body">
+        <div class="profile-meta">
+          <span class="tier-badge tier-{{ train.pricing_category or 'STANDARD' }}">{{ train.pricing_category or 'STANDARD' }}</span>
+          <span>·</span>
+          <span>{{ train.classes.keys()|list|join(' / ') }}</span>
+          <span>·</span>
+          <span><span class="profile-star">★</span> <strong class="tabular">{{ '%.1f'|format(train.rating or 4.7) }}</strong> ({{ train.review_count or 340 }})</span>
+          <span>·</span>
+          <span class="mono">#{{ train.train_number }}</span>
+        </div>
+
+        <h2 class="profile-title">{{ train.provider_name }}</h2>
+        <p class="profile-subtitle">{{ train.operator_subtitle or 'Demo Rail Schedule' }}{% if train.vehicle_model %} · {{ train.vehicle_model }}{% endif %}</p>
+
+        <div class="profile-timeline">
+          <div>
+            <div class="profile-time">{{ train.departure_time }}</div>
+            <div class="profile-place">{{ train.source }}</div>
+          </div>
+          <div class="profile-duration">
+            <div>{{ train.duration }}</div>
+            <div>&rarr;</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="profile-time">{{ train.arrival_time }}</div>
+            <div class="profile-place">{{ train.destination }}</div>
+          </div>
+        </div>
+
+        <p class="profile-amenities">{{ (train.amenities or ['Meals Available', 'AC Coach'])[:4]|join(' · ') }}</p>
+
+        <div class="profile-footer">
+          <div class="profile-footer-inner">
+            <div>
+              <div><span class="profile-price">&#8377;{{ lowest_fare }}</span> <span class="profile-unit">/ {{ first_class }}</span></div>
+              <div class="profile-avail">{{ train.available_seats }} seats left</div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick='openTrainModal({{ train|tojson }})'>Select Class</button>
+          </div>
+          <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px; font-size: 12.5px;" onclick="openOfficialWebsiteModal('{{ train.inventory_id }}')">Book on Official Website (IRCTC)</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p style="margin: 0; color: var(--text-secondary);">No demo trains matched your search stations.</p></div>
+{% endif %}
+
+<div id="trainModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trainModalTitle">
+  <div class="modal-panel" style="max-width: 500px;">
+    <div class="modal-header">
+      <div>
+        <h2 id="trainModalTitle" style="font-size: 20px; margin-bottom: 2px;">Select Coach Class</h2>
+        <p id="trainModalSub" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="closeTrainModal()" aria-label="Close train booking modal">Close</button>
+    </div>
+
+    <div id="trainVehicleBox" style="display: none; padding: 10px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; margin-bottom: 14px; font-size: 12px; color: #334155;">
+      <div style="font-weight: 700; color: #0F172A;" id="trainVehicleModel"></div>
+      <div style="margin-top: 2px;" id="trainVehicleSpecs"></div>
+    </div>
+
+    <form method="POST" action="{{ url_for('book') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="booking_type" value="train" />
+      <input type="hidden" name="inventory_id" id="trainInventoryId" />
+      <input type="hidden" name="journey_date" value="{{ journey_date }}" />
+      <input type="hidden" name="idempotency_key" id="trainIdemKey" value="{{ idempotency_key }}" />
+
+      <div class="form-group">
+        <label class="form-label" for="trainClassSelect">Coach Class</label>
+        <select id="trainClassSelect" name="travel_class" class="form-control" onchange="updateTrainTotal()"></select>
+      </div>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="trainQty">Passengers</label>
+          <input id="trainQty" name="quantity" type="number" min="1" max="6" value="{{ passengers }}" class="form-control" required oninput="updateTrainTotal()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="trainPhone">Contact Phone</label>
+          <input id="trainPhone" name="passenger_phone" type="tel" class="form-control" required value="{{ current_user.phone if current_user else '' }}" placeholder="Phone" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="trainPaxName">Passenger Name</label>
+        <input id="trainPaxName" name="passenger_name" type="text" class="form-control" required value="{{ current_user.name if current_user else '' }}" placeholder="Full Name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="trainPayment">Payment Gateway</label>
+        <select id="trainPayment" name="payment_method" class="form-control">
+          <option value="Paytm">Paytm (Sandbox)</option>
+          <option value="PhonePe">PhonePe (Sandbox)</option>
+          <option value="UPI">UPI (Sandbox)</option>
+          <option value="Debit Card">Debit Card (Sandbox)</option>
+          <option value="Credit Card">Credit Card (Sandbox)</option>
+          <option value="Net Banking">Net Banking (Sandbox)</option>
+        </select>
+      </div>
+
+      <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Estimated Base Fare (+ taxes at checkout)</span>
+        <strong id="trainTotalFare" class="tabular" style="font-size: 18px;">&#8377;0</strong>
+      </div>
+
+      {% if current_user %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Payment</button>
+      {% else %}
+        <a href="{{ url_for('login', next=url_for('trains')) }}" class="btn btn-primary" style="width: 100%;">Sign In to Book</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var activeTrain = null;
+
+  function closeTrainModal() {
+    document.getElementById('trainModal').classList.remove('open');
+  }
+
+  function openTrainModal(train) {
+    activeTrain = train;
+    document.getElementById('trainModalTitle').textContent = train.provider_name + ' (#' + train.train_number + ')';
+    document.getElementById('trainModalSub').textContent = train.source + ' (' + train.departure_time + ') → ' + train.destination + ' (' + train.arrival_time + ')';
+    document.getElementById('trainInventoryId').value = train.inventory_id;
+    document.getElementById('trainIdemKey').value = '{{ idempotency_key }}-' + train.inventory_id;
+
+    var vBox = document.getElementById('trainVehicleBox');
+    if (train.vehicle_model) {
+      document.getElementById('trainVehicleModel').textContent = 'Rail Vehicle Profile: ' + train.vehicle_model;
+      document.getElementById('trainVehicleSpecs').textContent = train.vehicle_specs || '';
+      vBox.style.display = 'block';
+    } else {
+      vBox.style.display = 'none';
+    }
+
+    var sel = document.getElementById('trainClassSelect');
+    sel.innerHTML = '';
+    var classes = train.classes || {};
+    Object.keys(classes).forEach(function (cls) {
+      var opt = document.createElement('option');
+      opt.value = cls;
+      opt.textContent = cls + ' — ₹' + classes[cls];
+      sel.appendChild(opt);
+    });
+    updateTrainTotal();
+    document.getElementById('trainModal').classList.add('open');
+  }
+
+  function updateTrainTotal() {
+    if (!activeTrain) return;
+    var cls = document.getElementById('trainClassSelect').value;
+    var qty = Number(document.getElementById('trainQty').value || 1);
+    var fare = Number((activeTrain.classes && activeTrain.classes[cls]) || activeTrain.price || 0);
+    document.getElementById('trainTotalFare').textContent = '₹' + (fare * qty);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeTrainModal();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TravelGo — Cloud-Based Travel Booking Platform{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-hairline: #E2E8F0;
+      --accent-blue: #1D4ED8;
+      --accent-blue-hover: #1E40AF;
+      --accent-blue-soft: #EFF6FF;
+      --success-text: #166534;
+      --success-bg: #F0FDF4;
+      --error-text: #991B1B;
+      --error-bg: #FEF2F2;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+      margin-top: 0;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 3-Zone Top Navigation Contract */
+    .topbar {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 64px;
+    }
+    .brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--accent-blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+    .nav-action {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      min-height: 40px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-blue-hover); }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border-hairline);
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-danger {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+    .btn-danger:hover { background: #B91C1C; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+
+    /* Forms */
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .form-control {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    /* Flash & Notices */
+    .flash-list { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+    .flash {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .flash-success { background: var(--success-bg); color: var(--success-text); border-color: #BBF7D0; }
+    .flash-error { background: var(--error-bg); color: var(--error-text); border-color: #FECACA; }
+    .notice-box {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--accent-blue-soft);
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 72px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-hairline);
+      padding: 40px 0 28px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 28px;
+    }
+    .footer-bottom {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Loading Overlay */
+    .loading-btn[data-loading="true"] { opacity: 0.72; pointer-events: none; }
+
+    /* 3-Column Profile Cards */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .profile-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .profile-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .profile-banner {
+      height: 184px;
+      width: 100%;
+      overflow: hidden;
+      background: #E2E8F0;
+      position: relative;
+    }
+    .profile-banner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .profile-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .profile-star {
+      color: #F59E0B;
+      font-weight: 700;
+    }
+    .profile-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 8px 0 2px;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+    .profile-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .profile-timeline {
+      margin-top: 16px;
+      background: var(--bg-canvas);
+      border: 1px solid #F1F5F9;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .profile-place {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-duration {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      padding: 0 6px;
+    }
+    .profile-amenities {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-footer {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+    .profile-footer-inner {
+      border-top: 1px solid #F1F5F9;
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .profile-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .profile-unit {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .profile-avail {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Accessible Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 18px;
+    }
+
+    /* Pricing Tier & Status Badges */
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .tier-BUDGET { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .tier-STANDARD { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .tier-PREMIUM { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    .tier-LUXURY { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+    .status-CONFIRMED, .status-SUCCESS { color: #166534; }
+    .status-PENDING { color: #B45309; }
+    .status-CANCELLED, .status-FAILED, .status-REFUNDED { color: #991B1B; }
+
+    .mobile-menu-btn { display: none; }
+    @media (max-width: 1024px) {
+      .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #FFFFFF;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-hairline);
+        gap: 12px;
+      }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">TravelGo</a>
+
+      <nav id="mainNav" class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('buses') }}" class="nav-link {% if request.path == '/buses' %}active{% endif %}">Buses</a>
+        <a href="{{ url_for('trains') }}" class="nav-link {% if request.path == '/trains' %}active{% endif %}">Trains</a>
+        <a href="{{ url_for('flights') }}" class="nav-link {% if request.path == '/flights' %}active{% endif %}">Flights</a>
+        <a href="{{ url_for('hotels') }}" class="nav-link {% if request.path == '/hotels' %}active{% endif %}">Hotels</a>
+        {% if current_user %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link {% if request.path == '/my-bookings' %}active{% endif %}">My Bookings</a>
+        {% else %}
+          <a href="{{ url_for('about') }}" class="nav-link {% if request.path == '/about' %}active{% endif %}">About</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-action">
+        <button type="button" class="btn btn-secondary mobile-menu-btn" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="Toggle Menu">Menu</button>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 24px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="officialRedirectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="officialRedirectTitle">
+    <div class="modal-panel" style="max-width: 520px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="officialRedirectTitle" style="font-size: 19px; margin-bottom: 2px;">Book on Official Partner Website</h2>
+          <p id="officialPartnerLabel" style="font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="closeOfficialRedirectModal()" aria-label="Close official website notice">Close</button>
+      </div>
+      <div id="officialRedirectNotice" class="notice-box" style="margin-bottom: 14px;">Loading verified partner URL...</div>
+      <div style="padding: 12px; background: var(--bg-subtle); border-radius: 10px; margin-bottom: 16px; font-size: 12.5px; word-break: break-all;">
+        <div style="color: var(--text-muted); font-weight: 600; margin-bottom: 4px;">Verified HTTPS Destination</div>
+        <div id="officialRedirectUrl" class="mono" style="color: var(--text-primary);">—</div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" onclick="closeOfficialRedirectModal()">Stay on TravelGo</button>
+        <a id="officialRedirectAnchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" onclick="closeOfficialRedirectModal()">Continue to Official Website</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 8px;">TravelGo</div>
+          <p style="margin: 0; max-width: 340px;">Cloud-based unified travel booking platform for buses, trains, flights, and hotels powered by Flask and AWS.</p>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; margin-bottom: 10px;">Travel</h4>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <a href="{{ url_for('buses') }}">Bus Tickets</a>
+            <a href="{{ url_for('trains') }}">Train Tickets</a>
+            <a href="{{ url_for('flights') }}">Flight Tickets</a>
+            <a href="{{ url_for('hotels') }}">Hotel Stays</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; margin-bottom: 10px;">Account</h4>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <a href="{{ url_for('login') }}">Sign In</a>
+            <a href="{{ url_for('register') }}">Create Account</a>
+            <a href="{{ url_for('my_bookings') }}">Booking History</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; margin-bottom: 10px;">Company</h4>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <a href="{{ url_for('about') }}">About TravelGo</a>
+            <a href="{{ url_for('contact') }}">Contact Support</a>
+            <span style="color: var(--text-muted);">support@travelgo.example</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 TravelGo Cloud Booking Platform.</span>
+        <span>Demo inventory and simulated sandbox payments active for academic evaluation.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('form[data-loading-form]').forEach(function (form) {
+      form.addEventListener('submit', function () {
+        var btn = form.querySelector('button[type="submit"]');
+        if (btn) {
+          btn.setAttribute('data-loading', 'true');
+          btn.textContent = 'Processing...';
+        }
+      });
+    });
+
+    function closeOfficialRedirectModal() {
+      var modal = document.getElementById('officialRedirectModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function openOfficialWebsiteModal(travelId) {
+      var modal = document.getElementById('officialRedirectModal');
+      var label = document.getElementById('officialPartnerLabel');
+      var notice = document.getElementById('officialRedirectNotice');
+      var urlBox = document.getElementById('officialRedirectUrl');
+      var anchor = document.getElementById('officialRedirectAnchor');
+      label.textContent = 'Verifying official HTTPS link...';
+      notice.textContent = 'Preparing official website redirect and recording referral audit entry.';
+      urlBox.textContent = 'Loading...';
+      anchor.setAttribute('href', '#');
+      modal.classList.add('open');
+
+      fetch('/api/travel/' + encodeURIComponent(travelId) + '/official-booking-link')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.error) {
+            notice.textContent = data.error;
+            return;
+          }
+          label.textContent = (data.provider_name || '') + ' — ' + (data.booking_partner_label || 'Official Partner');
+          notice.textContent = data.notice || 'You are leaving TravelGo to visit the official operator website.';
+          urlBox.textContent = data.official_url;
+          anchor.setAttribute('href', data.official_url);
+        })
+        .catch(function () {
+          notice.textContent = 'Could not resolve official booking link right now.';
+        });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

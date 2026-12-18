@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}About TravelGo — Cloud-Based Travel Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 860px; margin: 16px auto;">
+  <h1 style="font-size: 30px; margin-bottom: 10px;">About TravelGo</h1>
+  <p style="color: var(--text-secondary); margin-bottom: 24px;">
+    TravelGo is a cloud-native travel reservation platform engineered with Python Flask and Amazon Web Services (EC2, DynamoDB, SNS, and IAM) to unify intercity bus, railway demo, airline demo, and hotel room bookings into a single resilient application.
+  </p>
+  <div class="grid-2">
+    <div>
+      <h3 style="font-size: 17px; margin-bottom: 6px;">Cloud Architecture</h3>
+      <p style="color: var(--text-secondary); font-size: 14px;">Built for Amazon EC2 behind Gunicorn and Nginx with TLS encryption, IAM least-privilege instance roles, DynamoDB Global Secondary Indexes, and SNS transactional alerts.</p>
+    </div>
+    <div>
+      <h3 style="font-size: 17px; margin-bottom: 6px;">Academic & Demo Transparency</h3>
+      <p style="color: var(--text-secondary); font-size: 14px;">Railway and flight modules showcase demo schedules clearly separated from live IRCTC or airline GDS feeds, while the checkout uses a non-custodial demo payment gateway.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

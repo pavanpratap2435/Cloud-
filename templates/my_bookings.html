@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — TravelGo{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+  <h1 style="font-size: 28px; margin: 0;">My Booking History</h1>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{{ url_for('my_bookings', category='all') }}" class="btn {{ 'btn-primary' if active_category == 'all' else 'btn-secondary' }}">All</a>
+    <a href="{{ url_for('my_bookings', category='bus') }}" class="btn {{ 'btn-primary' if active_category == 'bus' else 'btn-secondary' }}">Buses</a>
+    <a href="{{ url_for('my_bookings', category='train') }}" class="btn {{ 'btn-primary' if active_category == 'train' else 'btn-secondary' }}">Trains</a>
+    <a href="{{ url_for('my_bookings', category='flight') }}" class="btn {{ 'btn-primary' if active_category == 'flight' else 'btn-secondary' }}">Flights</a>
+    <a href="{{ url_for('my_bookings', category='hotel') }}" class="btn {{ 'btn-primary' if active_category == 'hotel' else 'btn-secondary' }}">Hotels</a>
+  </div>
+</div>
+
+{% if bookings %}
+  <div style="display: flex; flex-direction: column; gap: 14px;">
+    {% for b in bookings %}
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div class="meta-line" style="margin-bottom: 4px;">
+          <span class="mono">{{ b.booking_id }}</span><span>·</span>
+          <span>{{ b.booking_type|title }}</span><span>·</span>
+          <strong class="status-{{ b.status }}">{{ b.status }}</strong>
+        </div>
+        <h2 style="font-size: 18px; margin-bottom: 4px;">{{ b.travel_details.provider_name }}</h2>
+        <div style="color: var(--text-secondary); font-size: 14px;">
+          {{ b.source }} &rarr; {{ b.destination }} · Date: <span class="tabular">{{ b.journey_date }}</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <strong class="tabular" style="font-size: 18px;">INR {{ b.amount }}</strong>
+        {% if b.status == 'PENDING' %}
+          <a href="{{ url_for('payment_checkout', booking_id=b.booking_id) }}" class="btn btn-primary">Complete Payment</a>
+        {% endif %}
+        <a href="{{ url_for('booking_details', booking_id=b.booking_id) }}" class="btn btn-secondary">View Summary</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin: 0 0 12px; color: var(--text-secondary);">No bookings found in this category.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Travel Options</a>
+  </div>
+{% endif %}
+{% endblock %}

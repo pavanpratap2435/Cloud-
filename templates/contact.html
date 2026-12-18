@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Contact Support — TravelGo{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="max-width: 920px; margin: 16px auto;">
+  <div class="card">
+    <h1 style="font-size: 26px; margin-bottom: 8px;">Contact TravelGo Support</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Need help with a reservation, cancellation, or AWS deployment configuration? Send us a message.</p>
+    <form method="POST" action="{{ url_for('contact') }}" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="name">Your Name</label>
+        <input id="name" name="name" type="text" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" name="email" type="email" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="subject">Subject</label>
+        <input id="subject" name="subject" type="text" class="form-control" placeholder="Booking inquiry or feedback" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="message">Message</label>
+        <textarea id="message" name="message" rows="4" class="form-control" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Send Message</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 20px; margin-bottom: 12px;">Support Desk</h2>
+    <p style="color: var(--text-secondary); font-size: 14px;">Email: support@travelgo.example</p>
+    <p style="color: var(--text-secondary); font-size: 14px;">Phone: +91 80 4000 2200 (Mon–Sat, 09:00–20:00 IST)</p>
+    <p style="color: var(--text-secondary); font-size: 14px;">Operations Hub: Indiranagar, Bengaluru 560038, India</p>
+  </div>
+</div>
+{% endblock %}

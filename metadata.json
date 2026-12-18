@@ -1,0 +1,6 @@
+{
+  "name": "TravelGo",
+  "description": "Cloud-based travel booking platform for buses, trains, flights, and hotels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
